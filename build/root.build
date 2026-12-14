@@ -1,3 +1,11 @@
+# Contract checking level: 0 (off), 1 (default), or 2 (audit). See
+# libcanvas/contract.hxx for what each level checks.
+#
+config [uint64] config.libcanvas.contract ?= 1
+
+if ($config.libcanvas.contract > 2)
+  fail "invalid config.libcanvas.contract value $config.libcanvas.contract"
+
 # Uncomment to suppress warnings coming from external libraries.
 #
 #cxx.internal.scope = current

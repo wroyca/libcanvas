@@ -14,3 +14,9 @@ exe{*}: test = true
 # The test target for cross-testing (running tests under Wine, etc).
 #
 test.target = $cxx.target
+
+# MinGW GCC keeps std::print()'s console support in libstdc++exp, which
+# isn't linked by default.
+#
+if ($cxx.target.class == 'windows' && $cxx.id == 'gcc')
+  cxx.libs += -lstdc++exp

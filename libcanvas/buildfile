@@ -13,6 +13,12 @@ cxx.poptions =+ "-I$out_root" "-I$src_root"
 obja{*}: cxx.poptions += -DLIBCANVAS_STATIC_BUILD
 objs{*}: cxx.poptions += -DLIBCANVAS_SHARED_BUILD
 
+# The contract checking level of the library itself (see
+# libcanvas/contract.hxx). Note that it is not exported: a consumer's own
+# code follows its own LIBCANVAS_CONTRACT.
+#
+cxx.poptions += "-DLIBCANVAS_CONTRACT=$config.libcanvas.contract"
+
 # Export options.
 #
 lib{canvas}:
