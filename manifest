@@ -1,13 +1,17 @@
 : 1
 name: libcanvas
 version: 0.1.0-a.0.z
+type: lib
 language: c++
+project: libcanvas
 summary: Data-oriented graphical user interface library for C++.
 license: MIT ; MIT License.
+topics: development, user interface, immediate mode, graphics, Vulkan
 description-file: README.md
 url: https://github.com/wroyca/libcanvas
+src-url: https://github.com/wroyca/libcanvas
 email: wroy@proton.me
-#build-error-email: wroy@proton.me
+build-error-email: wroy@proton.me
 depends: * build2 >= 0.18.0
 depends: * bpkg >= 0.18.0
-#depends: libhello ^1.0.0
+builds: default
