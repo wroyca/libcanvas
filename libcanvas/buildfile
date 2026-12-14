@@ -51,6 +51,107 @@ if $fonts
   import impl_libs += libharfbuzz%lib{harfbuzz}
 }
 
+# The windows.
+#
+# The window is Wayland's everywhere but Windows, and Win32's there, from
+# the same source (see window.cxx).
+#
+wayland = $config.libcanvas.wayland
+win32   = $config.libcanvas.win32
+
+lib{canvas}: {hxx cxx}{window}: include = ($wayland || $win32)
+lib{canvas}: {hxx cxx}{protocol}: include = $wayland
+
+# The Wayland window.
+#
+# A protocol is described by an XML file that wayland-protocols installs, and
+# wayland-scanner turns each description into a client header and the
+# interface definitions. Generating them here keeps the description the
+# single source and keeps thousands of lines of generated code out of the
+# repository.
+#
+if $wayland
+{
+  import impl_libs += libwayland-client%lib{wayland-client}
+  import impl_libs += libxkbcommon%lib{xkbcommon}
+
+  # Note that pkg-config reports this directory with a doubled leading
+  # separator, which build2 declines to accept as a path.
+  #
+  protocols = [dir_path] $regex.replace(                              \
+    $process.run(pkg-config --variable=pkgdatadir wayland-protocols), \
+    '^/+',                                                            \
+    '/')
+}
+
+# Each entry is the name we give the generated files paired with the
+# description's path relative to the wayland-protocols directory (sans
+# extension).
+#
+# The definitions are generated as a header rather than as a translation unit
+# so that the dependency between them and protocol.cxx, which includes them,
+# is the one the compiler reports, like any other header.
+#
+# Note that the dependency declarations are unconditional (and the recipe is
+# not), which keeps the build graph, and therefore the distribution, the same
+# whatever the configuration. Without the window the descriptions' directory
+# is unknown, but then nothing is generated either.
+#
+# Note that cursor-shape names a tablet tool type in one of its requests,
+# which we never send, but its definitions refer to the tablet's interface,
+# and so we need its definitions as well.
+#
+for p: xdg-shell@stable/xdg-shell/xdg-shell                          \
+       fractional-scale@staging/fractional-scale/fractional-scale-v1 \
+       viewporter@stable/viewporter/viewporter                       \
+       xdg-activation@staging/xdg-activation/xdg-activation-v1       \
+       cursor-shape@staging/cursor-shape/cursor-shape-v1             \
+       tablet@stable/tablet/tablet-v2
+{
+  n = $first($p)
+
+  lib{canvas}: hxx{$n-protocol $n-protocol-code}: include = $wayland
+
+  <hxx{$n-protocol $n-protocol-code}>: file{"$protocols/$second($p).xml"}
+  {
+    install = false
+  }
+  %
+  if $wayland
+  {{
+    diag wayland-scanner ($<[0])
+
+    wayland-scanner client-header $path($<[0]) $path($>[0])
+    wayland-scanner private-code  $path($<[0]) $path($>[1])
+  }}
+}
+
+# The generated definitions carry a visibility attribute in a position C++
+# ignores. The warning is turned off for this object rather than for the
+# library.
+#
+{obja objs}{protocol}: cxx.coptions += -Wno-attributes
+
+# The Win32 window.
+#
+# It needs nothing but the system's libraries: user32 for the window and its
+# input, and gdi32 to present to it. Note that the window needs Windows 10
+# version 1703 (for its per-monitor DPI) to run on.
+#
+if $win32
+{
+  cxx.poptions += -D_WIN32_WINNT=0x0A00
+
+  switch $cxx.target.system
+  {
+    case 'mingw32'
+      cxx.libs += -luser32 -lgdi32
+
+    default
+      cxx.libs += user32.lib gdi32.lib
+  }
+}
+
 # The backends' libraries (none if they are all disabled).
 #
 lib{canvas}: $impl_libs
@@ -82,6 +183,8 @@ lib{canvas}:
   export.metadata = 1 libcanvas
 
   libcanvas.contract = $config.libcanvas.contract
+  libcanvas.wayland  = $wayland
+  libcanvas.win32    = $win32
   libcanvas.fonts    = $fonts
 }
 
@@ -110,7 +213,7 @@ else
 # installed.
 #
 private = buffer atlas pack font-library font-fallback font-raster \
-          font-shape font-source
+          font-shape font-source protocol
 
 for h: $private
   hxx{$h}@./: install = false

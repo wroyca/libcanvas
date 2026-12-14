@@ -15,8 +15,12 @@ build-error-email: wroy@proton.me
 depends: * build2 >= 0.18.0
 depends: * bpkg >= 0.18.0
 depends: libicuuc ^74.2.0 ; UTF-8.
+requires: libwayland-client ? ($config.libcanvas.wayland) ; Window.
+requires: libxkbcommon ? ($config.libcanvas.wayland) ; Window.
+requires: wayland-protocols ? ($config.libcanvas.wayland) ; Window.
+requires: wayland-scanner ? ($config.libcanvas.wayland) ; Window.
 requires: libfreetype ? ($config.libcanvas.fonts) ; Fonts.
 requires: libharfbuzz ? ($config.libcanvas.fonts) ; Fonts.
 requires: libfontconfig ? ($config.libcanvas.fonts && $cxx.target.class != 'windows') ; Fonts.
-builds: default
+builds: default : &( +linux +windows ) ; Wayland and Win32 windows only for now.
 builds: -( +windows -gcc ) ; MinGW GCC on Windows (GCC builtins).

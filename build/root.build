@@ -27,6 +27,24 @@ cxx{*}: extension = cxx
 #
 windows = ($cxx.target.class == 'windows')
 
+# The window is Wayland's everywhere but Windows, and Win32's there.
+#
+# The Wayland window, which needs libwayland-client, libxkbcommon,
+# wayland-protocols, and wayland-scanner.
+#
+config [bool] config.libcanvas.wayland ?= (!$windows)
+
+# The Win32 window, which needs nothing but the system's own libraries (and
+# Windows 10 version 1703 or later to run on).
+#
+config [bool] config.libcanvas.win32 ?= $windows
+
+if ($config.libcanvas.win32 && !$windows)
+  fail "config.libcanvas.win32 requires a Windows target"
+
+if ($config.libcanvas.win32 && $config.libcanvas.wayland)
+  fail "config.libcanvas.win32 conflicts with config.libcanvas.wayland"
+
 # Font rendering, which needs FreeType, HarfBuzz, and fontconfig (on Windows
 # the machine's fonts are DirectWrite's instead, which is the system's).
 # Without it text is measured and drawn with the deterministic built-in font
