@@ -19,6 +19,21 @@ ixx{*}: extension = ixx
 txx{*}: extension = txx
 cxx{*}: extension = cxx
 
+# Backends.
+#
+# Each backend needs system libraries (see the manifest's requires values).
+# They are on unless turned off, and turning them all off builds the core
+# and its tests on a machine without any of those libraries.
+#
+windows = ($cxx.target.class == 'windows')
+
+# Font rendering, which needs FreeType, HarfBuzz, and fontconfig (on Windows
+# the machine's fonts are DirectWrite's instead, which is the system's).
+# Without it text is measured and drawn with the deterministic built-in font
+# the tests use.
+#
+config [bool] config.libcanvas.fonts ?= true
+
 # The test target for cross-testing (running tests under Wine, etc).
 #
 test.target = $cxx.target

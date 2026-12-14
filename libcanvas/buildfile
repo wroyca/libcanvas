@@ -19,6 +19,42 @@ lib{canvas}: {hxx cxx}{contract buffer $core} hxx{export version} \
 
 hxx{version}: in{version} $src_root/manifest
 
+# Fonts.
+#
+# The machine's fonts are found with fontconfig, and on Windows they are
+# DirectWrite's (see font-source.hxx), which is the system's. They are
+# rasterized with FreeType and shaped with HarfBuzz.
+#
+fonts = $config.libcanvas.fonts
+
+lib{canvas}: {hxx cxx}{atlas pack font font-library font-fallback \
+                       font-raster font-shape font-source}:       \
+  include = $fonts
+
+if $fonts
+{
+  if! $windows
+    import impl_libs += libfontconfig%lib{fontconfig}
+  else
+  {
+    switch $cxx.target.system
+    {
+      case 'mingw32'
+        cxx.libs += -ldwrite
+
+      default
+        cxx.libs += dwrite.lib
+    }
+  }
+
+  import impl_libs += libfreetype%lib{freetype}
+  import impl_libs += libharfbuzz%lib{harfbuzz}
+}
+
+# The backends' libraries (none if they are all disabled).
+#
+lib{canvas}: $impl_libs
+
 # Build options.
 #
 cxx.poptions =+ "-I$out_root" "-I$src_root"
@@ -46,6 +82,7 @@ lib{canvas}:
   export.metadata = 1 libcanvas
 
   libcanvas.contract = $config.libcanvas.contract
+  libcanvas.fonts    = $fonts
 }
 
 liba{canvas}: cxx.export.poptions += -DLIBCANVAS_STATIC
@@ -72,4 +109,8 @@ else
 # The headers that are only used by the library's own sources, which are not
 # installed.
 #
-hxx{buffer}@./: install = false
+private = buffer atlas pack font-library font-fallback font-raster \
+          font-shape font-source
+
+for h: $private
+  hxx{$h}@./: install = false
