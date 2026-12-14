@@ -14,4 +14,6 @@ email: wroy@proton.me
 build-error-email: wroy@proton.me
 depends: * build2 >= 0.18.0
 depends: * bpkg >= 0.18.0
+depends: libicuuc ^74.2.0 ; UTF-8.
 builds: default
+builds: -( +windows -gcc ) ; MinGW GCC on Windows (GCC builtins).

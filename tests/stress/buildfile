@@ -1,0 +1,8 @@
+import libs = libcanvas%lib{canvas}
+
+exe{driver}: {hxx cxx}{**} $libs
+
+# The workloads are large enough that the printing would bury the rest of the
+# suite, so a run under the test operation says nothing unless it fails.
+#
+exe{driver}: test.arguments = --quiet

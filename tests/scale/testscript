@@ -1,0 +1,10 @@
+: checks
+:
+$*
+
+: invalid-scale
+: Test describing a frame at a scale that is not positive
+:
+$* invalid 2>>EOE == 1
+precondition violated: scale > 0.0f && scale <= 1e6f
+EOE

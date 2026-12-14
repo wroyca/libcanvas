@@ -1,0 +1,10 @@
+import! [metadata, rule_hint=cxx.link] libs = libcanvas%lib{canvas}
+
+exe{driver}: {hxx cxx}{**} $libs testscript
+
+# Duplicate identities are only detected if the library itself is built with
+# contract checking, since contract checking reserves the table they are noted
+# in. The level it was built with is part of its metadata, which is what an
+# installed library has as well.
+#
+testscript{*}: checking = ($($libs: libcanvas.contract) != 0)

@@ -1,8 +1,21 @@
 intf_libs = # Interface dependencies.
 impl_libs = # Implementation dependencies.
-#import xxxx_libs += libhello%lib{hello}
 
-lib{canvas}: {hxx ixx txx cxx}{** -version} hxx{version} $impl_libs $intf_libs
+# Text is UTF-8, which we decode with ICU's macros (see text.cxx).
+#
+import impl_libs += libicuuc%lib{icuuc}
+
+# The core.
+#
+# The sources are named rather than reached by a wildcard: the core needs
+# nothing but ICU (for UTF-8), while a backend enters a build only by being
+# enabled.
+#
+core = algebra camera context draw frame geometry input interaction key \
+       layout motion raster ray scene style text types
+
+lib{canvas}: {hxx cxx}{contract buffer $core} hxx{export version} \
+             $impl_libs $intf_libs
 
 hxx{version}: in{version} $src_root/manifest
 
@@ -25,6 +38,14 @@ lib{canvas}:
 {
   cxx.export.poptions = "-I$out_root" "-I$src_root"
   cxx.export.libs = $intf_libs
+
+  # How this library was built, so that a consumer can ask instead of finding
+  # out at the link step (or, for the contract checking level, from a test
+  # that expects a check the library doesn't make).
+  #
+  export.metadata = 1 libcanvas
+
+  libcanvas.contract = $config.libcanvas.contract
 }
 
 liba{canvas}: cxx.export.poptions += -DLIBCANVAS_STATIC

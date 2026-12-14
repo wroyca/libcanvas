@@ -1,0 +1,68 @@
+: checks
+:
+$*
+
+# What a frame compiles into, printed as data.
+#
+# A change to the compiler that alters the picture shows up here as a
+# difference rather than as a rendering somebody has to look at. Two commands
+# for two labeled controls is the property worth guarding: rectangles and
+# glyphs share a stream, so a background and its label do not sit either side
+# of a state change.
+#
+: dump
+:
+$* dump >>EOO
+commands 2 instances 11 solids 0
+command 0 texture 0 first 0 count 1 clip 0 0 800 600
+command 1 texture 7 first 1 count 10 clip 8 8 248 40
+rect  0 8 8 248 40 color ff342c28 alt 00000000 border ff6e605a corner 06060606 width 1
+rect  1 8 8 52 40 color ff342c28 alt 00000000 border ff6e605a corner 06060606 width 1
+glyph 2 8 8 16 24 color ffe4dfdc alt 00000000 border 00100008 corner 00000000 width 0
+glyph 3 16 8 24 24 color ffe4dfdc alt 00000000 border 00100008 corner 00000000 width 0
+glyph 4 24 8 32 24 color ffe4dfdc alt 00000000 border 00100008 corner 00000000 width 0
+glyph 5 32 8 40 24 color ffe4dfdc alt 00000000 border 00100008 corner 00000000 width 0
+rect  6 52 8 96 40 color ff342c28 alt 00000000 border ff6e605a corner 06060606 width 1
+glyph 7 52 8 60 24 color ffe4dfdc alt 00000000 border 00100008 corner 00000000 width 0
+glyph 8 60 8 68 24 color ffe4dfdc alt 00000000 border 00100008 corner 00000000 width 0
+glyph 9 68 8 76 24 color ffe4dfdc alt 00000000 border 00100008 corner 00000000 width 0
+glyph 10 76 8 84 24 color ffe4dfdc alt 00000000 border 00100008 corner 00000000 width 0
+EOO
+
+# An element's shapes, at twice the scale: after its rectangle and before its
+# text, where it is, and none for an element clipped out of view.
+#
+: shapes-dump
+:
+$* shapes >>EOO
+commands 2 instances 5 solids 0
+command 0 texture 0 first 0 count 1 clip 0 0 800 600
+command 1 texture 7 first 1 count 4 clip 16 16 216 116
+rect  0 16 16 216 116 color ff342c28 alt 00000000 border ff6e605a corner 0c0c0c0c width 2
+rect  1 16 16 216 116 color ff342c28 alt 00000000 border ff6e605a corner 0c0c0c0c width 2
+segment 2 16 16 116 66 color ff0000ff alt 00000000 border 00000000 corner 00000000 width 4
+ellipse 3 36 36 76 56 color ff00ff00 alt 00000000 border ffff0000 corner 00000000 width 2
+glyph 4 16 16 32 48 color ffe4dfdc alt 00000000 border 00100008 corner 00000000 width 0
+EOO
+
+# An element's solids, at twice the scale: a command each, between its
+# rectangle and its text, splitting its shapes' run, the first into each
+# rectangle clearing it.
+#
+: solids-dump
+:
+$* solids >>EOO
+commands 6 instances 3 solids 3
+command 0 texture 0 first 0 count 1 clip 0 0 800 600
+command 1 solid 0 clip 0 0 800 600
+command 2 solid 1 clip 0 0 800 600
+command 3 texture 0 first 1 count 1 clip 0 0 800 600
+command 4 solid 2 clip 0 0 800 600
+command 5 texture 7 first 2 count 1 clip 0 0 800 600
+solid 0 16 16 216 116 mesh 3 first 0 count 36 texture -1 color ff0000ff light 0 0 1 translation 1 2 3 clear
+solid 1 16 16 216 116 mesh 4 first 6 count 12 texture 7 color ff00ff00 light 0 0 1 translation 0 0 0
+solid 2 116 16 216 66 mesh 5 first 0 count 3 texture -1 color ffff0000 light 0 0 1 translation 0 0 0 clear
+rect  0 16 16 216 116 color ff342c28 alt 00000000 border ff6e605a corner 0c0c0c0c width 2
+segment 1 16 16 116 66 color ff0000ff alt 00000000 border 00000000 corner 00000000 width 4
+glyph 2 16 16 32 48 color ffe4dfdc alt 00000000 border 00100008 corner 00000000 width 0
+EOO

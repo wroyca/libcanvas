@@ -1,0 +1,35 @@
+: checks
+:
+$*
+
+# Each test below violates one of the frame's contracts, which the driver
+# reports and then exits with status 1 (see the driver).
+#
+# Note that duplicates are only detected if the library is built with
+# contract checking (see the buildfile).
+#
+: duplicate-identity
+: Test detection of two elements with the same identity
+:
+if $checking
+{
+  $* duplicate 2>>~/EOE/ == 1
+  precondition violated: unique element identity
+  /note: duplicate identity [0-9a-f]{16} at element [0-9]+ of [0-9]+/
+  EOE
+}
+
+: element-overflow
+: Test exhaustion of the element reservation
+:
+$* overflow 2>>EOE == 1
+precondition violated: frame elements reservation exhausted
+note: raise the capacity in frame_config
+EOE
+
+: unbalanced-scope
+: Test closing a scope other than the innermost open one
+:
+$* unbalanced 2>>EOE == 1
+precondition violated: i == f->open_element
+EOE
