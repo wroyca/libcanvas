@@ -18,6 +18,11 @@
 #
 #*.png binary
 
+# The files under pregenerated/ are maintained by the development build (see
+# libcanvas/buildfile). Linguist counts them as generated.
+#
+**/pregenerated/** linguist-generated
+
 # Linguist, which GitHub's syntax highlighting and language statistics come
 # from, has no build2 language and takes a buildfile for Ruby (Buildr's
 # Buildfile). So we keep the build2 files out of the statistics and highlight

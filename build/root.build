@@ -1,3 +1,10 @@
+# Development build, which generates the Wayland protocol code and the
+# shaders and keeps a copy of them in pregenerated/ for the consumption build
+# (see libcanvas/buildfile).
+#
+config [bool] config.libcanvas.develop ?= false
+develop = $config.libcanvas.develop # Shorthand.
+
 # Contract checking level: 0 (off), 1 (default), or 2 (audit). See
 # libcanvas/contract.hxx for what each level checks.
 #
@@ -29,8 +36,9 @@ windows = ($cxx.target.class == 'windows')
 
 # The window is Wayland's everywhere but Windows, and Win32's there.
 #
-# The Wayland window, which needs libwayland-client, libxkbcommon,
-# wayland-protocols, and wayland-scanner.
+# The Wayland window, which needs libwayland-client and libxkbcommon. The
+# development build also generates its protocol code with wayland-scanner
+# from the descriptions that wayland-protocols installs.
 #
 config [bool] config.libcanvas.wayland ?= (!$windows)
 
@@ -44,6 +52,17 @@ if ($config.libcanvas.win32 && !$windows)
 
 if ($config.libcanvas.win32 && $config.libcanvas.wayland)
   fail "config.libcanvas.win32 conflicts with config.libcanvas.wayland"
+
+# The Vulkan renderer, which needs libvulkan (and, in the development build,
+# the glslang shader compiler, a build-time dependency). It draws into a
+# window, so it is only useful together with one of the windows.
+#
+config [bool] config.libcanvas.vulkan ?= true
+
+if ($config.libcanvas.vulkan && \
+    !$config.libcanvas.wayland && !$config.libcanvas.win32)
+  fail "config.libcanvas.vulkan requires config.libcanvas.wayland or \
+config.libcanvas.win32"
 
 # Font rendering, which needs FreeType, HarfBuzz, and fontconfig (on Windows
 # the machine's fonts are DirectWrite's instead, which is the system's).
