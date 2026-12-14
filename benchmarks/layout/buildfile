@@ -1,0 +1,9 @@
+import libs = libcanvas%liba{canvas}
+
+./: exe{driver} doc{README}
+
+# A target in another directory is only known once its buildfile is loaded.
+#
+include ../common/
+
+exe{driver}: {hxx cxx}{**} ../common/libue{common} $libs

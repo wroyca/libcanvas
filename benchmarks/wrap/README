@@ -1,0 +1,42 @@
+This benchmark measures breaking text into lines (see text_wrap() in
+text.hxx), per word, for words as long as an English text's, at a width that
+breaks rarely (72 columns), often (a 300px pane), and at nearly every word
+(40px), against a breaker that branches on each break as the obvious one
+would. The words are drawn from a pool many times larger than a call takes,
+so that the branch predictor cannot learn where they break from the
+repetitions (as it otherwise does, which flatters the branchy breaker into
+twice as fast).
+
+To run the measurement, invoke the driver directly from an optimized build:
+
+  ./driver [<filter>]
+
+A filter runs the measurements whose name contains it.
+
+Under the test operation (b test) it runs in the --quick mode, where every
+measurement is a single round of a single repetition. This only checks that
+the benchmark still builds and runs.
+
+In a cloud VM (x86-64 Xeon at 2.1 GHz, no hardware counters, so the cycle
+counts the harness estimates aren't to be trusted), -O3, GCC 16, the best of
+three runs:
+
+  text_wrap, 72 columns       1.6 ns
+  branchy, 72 columns         1.8 ns
+  text_wrap, 300px            1.6 ns
+  branchy, 300px              2.3 ns
+  text_wrap, 40px             1.6 ns
+  branchy, 40px               1.7 ns
+
+The time text_wrap() takes doesn't depend on where the breaks fall: a word is
+an addition, a test, and a conditional move on the line carried over, about
+three cycles, which is the latency of that chain. The branchy breaker's
+carried chain is a cycle, but each mispredicted break costs a pipeline's
+refill, which is most at 300px, where a break is the least predictable.
+
+Along the way, with the same pool (with floats GCC compiles the selects to
+a branch, which is the branchy breaker again):
+
+  integers, two rooms, cmov     2.0 ns  (sub, or, test, cmov: four cycles)
+  integers, packed, cmov        1.6 ns  (add, and, cmov: three)
+  the above unrolled four times 1.6 ns  (no better: the chain is the limit)

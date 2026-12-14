@@ -1,0 +1,12 @@
+This benchmark compares shelf packing against free rectangle packing for the
+glyph atlas, on the glyphs a real face produces at the sizes an interface
+uses, met in the order text asks for them. It needs a face to rasterize,
+which it finds through fontconfig.
+
+To run the measurement, invoke the driver directly from an optimized build:
+
+  ./driver
+
+Under the test operation (b test) it runs in the --quick mode, where every
+measurement is a single round of a single repetition. This only checks that
+the benchmark still builds and runs.

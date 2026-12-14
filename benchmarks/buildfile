@@ -1,0 +1,14 @@
+# Which backends the library was built with is part of its metadata (see
+# libcanvas/buildfile).
+#
+import! [metadata, rule_hint=cxx.link] canvas = libcanvas%lib{canvas}
+
+# The benchmarks of the core, which need no backend.
+#
+./: {*/ -build/ -atlas/ -shape/}
+
+# The atlas benchmark measures FreeType rasterization against the packer, and
+# the shape one shaping with fallback and color glyphs, so they need the font
+# libraries.
+#
+./: atlas/ shape/: include = $($canvas: libcanvas.fonts)

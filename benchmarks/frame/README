@@ -1,0 +1,12 @@
+This benchmark measures the frame representation outside of layout: lazily
+committed storage against an allocation that keeps its capacity, composing
+element identities inside the append against composing them afterwards, hit
+testing, and rectangles as two corners against an origin and an extent.
+
+To run the measurement, invoke the driver directly from an optimized build:
+
+  ./driver
+
+Under the test operation (b test) it runs in the --quick mode, where every
+measurement is a single round of a single repetition. This only checks that
+the benchmark still builds and runs.

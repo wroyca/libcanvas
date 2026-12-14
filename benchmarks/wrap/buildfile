@@ -1,0 +1,5 @@
+import libs = libcanvas%liba{canvas}
+
+./: exe{driver} doc{README}
+
+exe{driver}: {hxx cxx}{**} ../common/hxx{bench} $libs

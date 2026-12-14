@@ -1,0 +1,18 @@
+# The benchmark measures the packer and finds the machine's fonts (see
+# libcanvas/pack.hxx and libcanvas/font-source.hxx), which are the library's
+# internals: they are only linkable from the static library, and their
+# headers are only in its source tree.
+#
+import libs  = libcanvas%liba{canvas}
+import libs += libfreetype%lib{freetype}
+
+# FreeType's headers are found through HarfBuzz's pkg-config file, which
+# requires freetype2: FreeType's own is named that, which isn't the library's
+# name, so isn't found under it (the library itself finds them through
+# HarfBuzz too).
+#
+import libs += libharfbuzz%lib{harfbuzz}
+
+./: exe{driver} doc{README}
+
+exe{driver}: {hxx cxx}{**} ../common/hxx{bench} $libs

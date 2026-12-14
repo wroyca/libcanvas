@@ -1,0 +1,6 @@
+# The scenes describe frames with the library, so link the static one, the
+# same as the drivers that use them.
+#
+import libs = libcanvas%liba{canvas}
+
+libue{common}: {hxx cxx}{*} $libs

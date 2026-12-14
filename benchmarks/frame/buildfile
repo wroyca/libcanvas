@@ -1,0 +1,13 @@
+# The benchmark measures the reserved arrays (see libcanvas/buffer.hxx),
+# which are the library's internals: they are only linkable from the static
+# library, and their headers are only in its source tree.
+#
+import libs = libcanvas%liba{canvas}
+
+./: exe{driver} doc{README}
+
+# A target in another directory is only known once its buildfile is loaded.
+#
+include ../common/
+
+exe{driver}: {hxx cxx}{**} ../common/libue{common} $libs

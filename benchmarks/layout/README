@@ -1,0 +1,17 @@
+This benchmark measures the per pass cost of layout, emission, and draw
+generation on the three arrangements an interface produces (a scrolling grid
+of cards, a long list, and deep nesting), at frame sizes from 1000 to 50000
+elements.
+
+To run the measurement, invoke the driver directly from an optimized build:
+
+  ./driver [<scene> [<count> [<filter>]]]
+
+The scene is cards, list, nested, or all (the default). A count other than
+zero replaces the built-in frame sizes. A filter runs the one measurement
+with that name, which lets a counter session attribute its events to a single
+kernel.
+
+Under the test operation (b test) it runs in the --quick mode, where every
+measurement is a single round of a single repetition. This only checks that
+the benchmark still builds and runs.

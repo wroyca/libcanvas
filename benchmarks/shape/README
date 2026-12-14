@@ -1,0 +1,47 @@
+This benchmark measures what shaping a string costs (see libcanvas/font.hxx),
+for the strings an interface shapes every frame: an ASCII label, Latin text
+with accents (which the face has, though the string isn't ASCII), CJK (in a
+face fallback found), emoji (in the emoji font), and a mix. All of these
+with their glyphs already in the atlas, which is the usual case, and both
+kept (shaped before, as an interface's strings are every frame but the
+first) and not. And then what first meeting an emoji costs: rasterizing
+its bitmap and scaling it to the size asked for.
+
+To run the measurement, invoke the driver directly from an optimized build,
+with an emoji font (Noto Color Emoji's bitmap build, which is radiant's) to
+measure emoji in color:
+
+  ./driver --emoji noto-color-emoji.ttf [<filter>]
+
+A filter runs the measurements whose name contains it, which lets a counter
+session attribute its events to them.
+
+Under the test operation (b test) it runs in the --quick mode, where every
+measurement is a single round of a single repetition. This only checks that
+the benchmark still builds and runs.
+
+On an i7-11700K (Rocket Lake) at 4.9 GHz, -O3, the time per string (or per
+emoji, for the last), GCC 16 and Clang 22, at 28 pixels:
+
+  kept     ascii label       10.6 ns          9.4 ns
+           latin             11.4            11.2
+           cjk                8.7             9.1
+           emoji              8.1             8.5
+           mixed             10.1            10.0
+  not kept "Label <n>"     1266            1259
+  first    emoji, 28 px  109526          115622
+
+Shaping with HarfBuzz is the cost of a string not kept: about 1.3 us for a
+label, which every label of every frame paid before strings were kept, at
+9.5% of radiant's time drawing frames (in a debug build). Kept, a string is
+a hash (eight bytes a multiply), a probe, a comparison of its bytes, and a
+copy of its records, a hundred times less.
+
+What first meeting an emoji costs is mostly FreeType decoding its bitmap (a
+PNG) and the rest scaling it from 109 pixels. The scaling first took about
+60 us an emoji, written as one pass across and then one down, computing
+each texel's span and weights as it went. Working the spans and weights out
+once per axis, and going down first (whole source rows, contiguous, a loop
+the compiler vectorizes, which leaves the pass across with the rows of the
+scaled bitmap rather than of the source's), made it faster as plain code
+than the other order written with SSE2 intrinsics.

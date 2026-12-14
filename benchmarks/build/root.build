@@ -1,0 +1,26 @@
+cxx.std = latest
+
+using cxx
+
+hxx{*}: extension = hxx
+cxx{*}: extension = cxx
+
+# Each benchmark's sources are included with their directory, for example
+# <common/bench.hxx>.
+#
+cxx.poptions =+ "-I$src_root"
+
+# We run a measurement by hand, by invoking a benchmark's driver, since it
+# takes far longer than a test. Under the test operation every benchmark
+# instead runs in the quick mode, which checks that it still builds and runs.
+#
+exe{*}:
+{
+  test           = true
+  test.arguments = --quick
+  install        = false
+}
+
+# The test target for cross-testing.
+#
+test.target = $cxx.target
