@@ -47,3 +47,8 @@ else
   install         = include/libcanvas/
   install.subdirs = true
 }
+
+# The headers that are only used by the library's own sources, which are not
+# installed.
+#
+hxx{buffer}@./: install = false
